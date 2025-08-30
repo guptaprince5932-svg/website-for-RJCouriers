@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RJ Couriers - Complete Courier Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #f59e0b;
+            --accent: #10b981;
+            --dark: #1f2937;
+            --light: #f9fafb;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .app-container {
+            background: white;
+            min-height: 100vh;
+            border-radius: 20px 20px 0 0;
+            margin-top: 20px;
+        }
+        
+        .nav-item {
+            transition: all 0.3s ease;
+            border-radius: 8px;
+        }
+        
+        .nav-item:hover {
+            background: #f3f4f6;
+            transform: translateX(4px);
+        }
+        
+        .nav-item.active {
+            background: #2563eb;
+            color: white;
+        }
+        
+        .card {
+            transition: all 0.3s ease;
+            border: 1px solid #e5e7eb;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+        
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .status-pending { background: #fef3c7; color: #92400e; }
+        .status-processing { background: #dbeafe; color: #1e40af; }
+        .status-intransit { background: #fce7f3; color: #be185d; }
+        .status-delivered { background: #dcfce7; color: #166534; }
+        
+        .tracking-timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+        
+        .tracking-timeline::before {
+            content: '';
+            position: absolute;
+            left: 11px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #e5e7eb;
+        }
+        
+        .timeline-item {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -29px;
+            top: 4px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #2563eb;
+            border: 3px solid white;
+            box-shadow: 0 0 0 2px #2563eb;
+        }
+        
+        .chart-container {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .animate-pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .form-input {
+            transition: all 0.3s ease;
+            border: 1px solid #d1d5db;
+        }
+        
+        .form-input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+    </style>
+</head>
+<body class="pb-20">
+    <!-- Main App Container -->
+    <div class="app-container max-w-7xl mx-auto shadow-2xl">
+        <!-- Header -->
+        <header class="bg-white border-b border-gray-200 px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
+                        <span class="text-white font-bold text-lg">RJ</span>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-900">RJ Couriers</h1>
+                        <p class="text-sm text-gray-600">Complete Courier Management System</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <div class="relative">
+                        <div class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-bell text-gray-600"></i>
+                        </div>
+                        <span class="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full text-xs text-white flex items-center justify-center">3</span>
+                    </div>
+                    <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                        <span class="text-blue-600 font-semibold">JD</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="flex">
+            <!-- Sidebar -->
+            <nav class="w-64 bg-gray-50 border-r border-gray-200 min-h-screen py-6">
+                <div class="space-y-1 px-4">
+                    <div class="nav-item active py-3 px-4 flex items-center space-x-3 cursor-pointer">
+                        <i class="fas fa-home text-blue-600"></i>
+                        <span>Dashboard</span>
+                    </div>
+                    <div class="nav-item py-3 px-4 flex items-center space-x-3 cursor-pointer">
+                        <i class="fas fa-box text-gray-600"></i>
+                        <span>Packages</span>
+                    </div>
+                    <div class="nav-item py-3 px-4 flex items-center space-x-3 cursor-pointer">
+                        <i class="fas fa-shipping-fast text-gray-600"></i>
+                        <span>Tracking</span>
+                    </div>
+                    <div class="nav-item py-3 px-4 flex items-center space-x-3 cursor-pointer">
+                        <i class="fas fa-users text-gray-600"></i>
+                        <span>Customers</span>
+                    </div>
+                    <div class="nav-item py-3 px-4 flex items-center space-x-3 cursor-pointer">
+                        <i class="fas fa-chart-line text-gray-600"></i>
+                        <span>Analytics</span>
+                    </div>
+                    <div class="nav-item py-3 px-4 flex items-center space-x-3 cursor-pointer">
+                        <i class="fas fa-cog text-gray-600"></i>
+                        <span>Settings</span>
+                    </div>
+                </div>
+                
+                <div class="mt-8 px-4">
+                    <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3">Quick Actions</h3>
+                    <div class="space-y-2">
+                        <button class="w-full bg-blue-600 text-white py-2 px-4 rounded-lg text-sm font-semibold hover:bg-blue-700 transition duration-300">
+                            <i class="fas fa-plus mr-2"></i>New Shipment
+                        </button>
+                        <button class="w-full border border-blue-600 text-blue-600 py-2 px-4 rounded-lg text-sm font-semibold hover:bg-blue-50 transition duration-300">
+                            <i class="fas fa-search mr-2"></i>Track Package
+                        </button>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Content Area -->
+            <main class="flex-1 p-6">
+                <!-- Dashboard Header -->
+                <div class="mb-8">
+                    <h2 class="text-3xl font-bold text-gray-900 mb-2">Dashboard Overview</h2>
+                    <p class="text-gray-600">Welcome back! Here's what's happening with your courier business today.</p>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="dashboard-grid mb-8">
+                    <div class="card bg-white p-6 rounded-lg">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <p class="text-sm text-gray-600">Total Packages</p>
+                                <p class="text-2xl font-bold text-gray-900">1,247</p>
+                            </div>
+                            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-box text-blue-600 text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="text-sm text-green-600">
+                            <i class="fas fa-arrow-up mr-1"></i>12% from yesterday
+                        </div>
+                    </div>
+
+                    <div class="card bg-white p-6 rounded-lg">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <p class="text-sm text-gray-600">In Transit</p>
+                                <p class="text-2xl font-bold text-gray-900">384</p>
+                            </div>
+                            <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-shipping-fast text-orange-600 text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="text-sm text-blue-600">
+                            <i class="fas fa-clock mr-1"></i>Average 2.3 days transit
+                        </div>
+                    </div>
+
+                    <div class="card bg-white p-6 rounded-lg">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <p class="text-sm text-gray-600">Delivered Today</p>
+                                <p class="text-2xl font-bold text-gray-900">89</p>
+                            </div>
+                            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-check-circle text-green-600 text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="text-sm text-gray-600">
+                            <i class="fas fa-bolt mr-1"></i>98% on-time delivery
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tracking Section -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                    <!-- Tracking Input -->
+                    <div class="card bg-white p-6 rounded-lg">
+                        <h3 class="text-xl font-semibold mb-4">Track Your Package</h3>
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Tracking Number</label>
+                            <input type="text" 
+                                   placeholder="Enter RJ tracking number" 
+                                   class="form-input w-full px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                   id="trackingInput">
+                        </div>
+                        <button onclick="trackPackage()" class="btn-primary w-full py-3 px-4 rounded-lg font-semibold text-white">
+                            <i class="fas fa-search mr-2"></i>Track Package
+                        </button>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="card bg-white p-6 rounded-lg">
+                        <h3 class="text-xl font-semibold mb-4">Quick Actions</h3>
+                        <div class="grid grid-cols-2 gap-4">
+                            <button class="bg-blue-50 text-blue-600 py-4 px-4 rounded-lg text-center hover:bg-blue-100 transition duration-300">
+                                <i class="fas fa-plus-circle text-2xl mb-2"></i>
+                                <p class="text-sm font-semibold">New Shipment</p>
+                            </button>
+                            <button class="bg-green-50 text-green-600 py-4 px-4 rounded-lg text-center hover:bg-green-100 transition duration-300">
+                                <i class="fas fa-file-invoice text-2xl mb-2"></i>
+                                <p class="text-sm font-semibold">Generate Report</p>
+                            </button>
+                            <button class="bg-purple-50 text-purple-600 py-4 px-4 rounded-lg text-center hover:bg-purple-100 transition duration-300">
+                                <i class="fas fa-user-plus text-2xl mb-2"></i>
+                                <p class="text-sm font-semibold">Add Customer</p>
+                            </button>
+                            <button class="bg-orange-50 text-orange-600 py-4 px-4 rounded-lg text-center hover:bg-orange-100 transition duration-300">
+                                <i class="fas fa-cog text-2xl mb-2"></i>
+                                <p class="text-sm font-semibold">Settings</p>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Packages -->
+                <div class="card bg-white p-6 rounded-lg">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-xl font-semibold">Recent Packages</h3>
+                        <button class="text-blue-600 text-sm font-semibold hover:text-blue-700">
+                            View All <i class="fas fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="bg-gray-50">
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tracking #</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Destination</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200">
+                                <tr>
+                                    <td class="px-4 py-4 font-mono text-sm">RJ789456123</td>
+                                    <td class="px-4 py-4">
+                                        <div class="text-sm font-medium text-gray-900">John Smith</div>
+                                        <div class="text-sm text-gray-500">john@example.com</div>
+                                    </td>
+                                    <td class="px-4 py-4 text-sm">New York, NY</td>
+                                    <td class="px-4 py-4">
+                                        <span class="status-badge status-delivered">Delivered</span>
+                                    </td>
+                                    <td class="px-4 py-4">
+                                        <button class="text-blue-600 hover:text-blue-800 text-sm">
+                                            <i class="fas fa-eye"></i> View
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="px-4 py-4 font-mono text-sm">RJ321654987</td>
+                                    <td class="px-4 py-4">
+                                        <div class="text-sm font-medium text-gray-900">Sarah Johnson</div>
+                                        <div class="text-sm text-gray-500">sarah@company.com</div>
+                                    </td>
+                                    <td class="px-4 py-4 text-sm">Los Angeles, CA</td>
+                                    <td class="px-4 py-4">
+                                        <span class="status-badge status-intransit">In Transit</span>
+                                    </td>
+                                    <td class="px-4 py-4">
+                                        <button class="text-blue-600 hover:text-blue-800 text-sm">
+                                            <i class="fas fa-eye"></i> View
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="px-4 py-4 font-mono text-sm">RJ159753486</td>
+                                    <td class="px-4 py-4">
+                                        <div class="text-sm font-medium text-gray-900">Mike Wilson</div>
+                                        <div class="text-sm text-gray-500">mike@business.com</div>
+                                    </td>
+                                    <td class="px-4 py-4 text-sm">Chicago, IL</td>
+                                    <td class="px-4 py-4">
+                                        <span class="status-badge status-processing">Processing</span>
+                                    </td>
+                                    <td class="px-4 py-4">
+                                        <button class="text-blue-600 hover:text-blue-800 text-sm">
+                                            <i class="fas fa-eye"></i> View
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Tracking Modal -->
+    <div id="trackingModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+        <div class="bg-white rounded-lg p-6 w-full max-w-2xl mx-4">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-xl font-semibold">Package Tracking</h3>
+                <button onclick="closeTrackingModal()" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div id="trackingResult" class="hidden">
+                <div class="bg-gray-50 p-4 rounded-lg mb-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h4 class="font-semibold">Tracking #: <span id="trackingNumber" class="font-mono">RJ123456789</span></h4>
+                            <p class="text-sm text-gray-600">Estimated Delivery: <span id="deliveryDate">Tomorrow, 2:00 PM</span></p>
+                        </div>
+                        <span id="statusBadge" class="status-badge status-intransit">In Transit</span>
+                    </div>
+                </div>
+
+                <div class="tracking-timeline mb-6">
+                    <div class="timeline-item">
+                        <div class="text-sm font-semibold">Package in transit</div>
+                        <div class="text-xs text-gray-600">Distribution Center - 2:30 PM</div>
+                        <p class="text-sm mt-1">Package is being transported to local facility</p>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="text-sm font-semibold">Departed facility</div>
+                        <div class="text-xs text-gray-600">Main Hub - 10:15 AM</div>
+                        <p class="text-sm mt-1">Package has left the sorting facility</p>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="text-sm font-semibold">Package processed</div>
+                        <div class="text-xs text-gray-600">Main Hub - 8:45 AM</div>
+                        <p class="text-sm mt-1">Package sorted and ready for dispatch</p>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="text-sm font-semibold">Package received</div>
+                        <div class="text-xs text-gray-600">Origin Facility - Yesterday, 5:20 PM</div>
+                        <p class="text-sm mt-1">Package scanned at origin facility</p>
+                    </div>
+                </div>
+
+                <div class="bg-blue-50 p-4 rounded-lg">
+                    <h4 class="font-semibold mb-2">Delivery Information</h4>
+                    <div class="grid grid-cols-2 gap-4 text-sm">
+                        <div>
+                            <span class="text-gray-600">Rec
